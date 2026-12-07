@@ -1,0 +1,22 @@
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','vendor','admin')),
+  created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE products (
+  id SERIAL PRIMARY KEY, vendor_id INT NOT NULL REFERENCES users(id), name TEXT NOT NULL, brand TEXT,
+  price NUMERIC(12,2) NOT NULL CHECK (price > 0), stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  specs TEXT, image_url TEXT, approved BOOLEAN DEFAULT false, active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE coupons (
+  id SERIAL PRIMARY KEY, code TEXT UNIQUE NOT NULL, percent_off INT NOT NULL CHECK (percent_off BETWEEN 1 AND 90),
+  min_amount NUMERIC(12,2) DEFAULT 0, active BOOLEAN DEFAULT true, expires_at TIMESTAMPTZ);
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id), subtotal NUMERIC(12,2) NOT NULL,
+  discount NUMERIC(12,2) NOT NULL DEFAULT 0, total NUMERIC(12,2) NOT NULL, coupon_code TEXT, free_gift TEXT,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','shipped','delivered','cancelled')),
+  created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE order_items (
+  id SERIAL PRIMARY KEY, order_id INT NOT NULL REFERENCES orders(id), product_id INT NOT NULL REFERENCES products(id),
+  qty INT NOT NULL CHECK (qty > 0), price NUMERIC(12,2) NOT NULL);
+-- After you register, make yourself the owner:
+-- UPDATE users SET role='admin' WHERE email='you@example.com';

@@ -1,0 +1,178 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ===== Ocean theme: change the colours only here ===== */
+:root, [data-bs-theme="light"] {
+  --brand:#0f766e; --brand-hover:#115e59; --on-brand:#ffffff; --icon:#0f766e;
+  --cta-1:#14917f; --cta-2:#0f766e; --cta-hover:#115e59; --cta-text:#ffffff;
+  --tag-bg:#ff3f6c; --tag-text:#ffffff;
+  --bs-body-bg:#eaf0ff; --bs-body-color:#14202b; --bs-secondary-color:#44525f; --bs-border-color:rgba(37,99,235,.22);
+  --bs-primary:#0f766e; --bs-primary-rgb:15,118,110;
+  --page-bg:radial-gradient(520px 420px at 6% 4%, rgba(37,99,235,.5), transparent 70%), radial-gradient(620px 520px at 96% 24%, rgba(20,184,166,.45), transparent 70%), radial-gradient(640px 520px at 40% 104%, rgba(99,102,241,.42), transparent 70%), #eaf0ff;
+  --glass-bg:rgba(255,255,255,.4); --glass-border:rgba(255,255,255,.78); --glass-shadow:0 8px 28px rgba(30,50,110,.14);
+  --bs-card-bg:rgba(255,255,255,.4); --field-bg:rgba(255,255,255,.6);
+}
+[data-bs-theme="dark"] {
+  --brand:#2dd4bf; --brand-hover:#5eead4; --on-brand:#04201c; --icon:#2dd4bf;
+  --cta-1:#14a394; --cta-2:#0d8579; --cta-hover:#0f9a8c; --cta-text:#ffffff;
+  --tag-bg:#ff3f6c; --tag-text:#ffffff;
+  --bs-body-bg:#0a1020; --bs-body-color:#e8eef5; --bs-secondary-color:#a3b0bf; --bs-border-color:rgba(255,255,255,.16);
+  --bs-primary:#2dd4bf; --bs-primary-rgb:45,212,191;
+  --page-bg:radial-gradient(520px 420px at 6% 4%, rgba(37,99,235,.45), transparent 70%), radial-gradient(620px 520px at 96% 24%, rgba(20,184,166,.35), transparent 70%), radial-gradient(640px 520px at 40% 104%, rgba(99,102,241,.4), transparent 70%), #0a1020;
+  --glass-bg:rgba(255,255,255,.07); --glass-border:rgba(255,255,255,.16); --glass-shadow:0 8px 28px rgba(0,0,0,.45);
+  --bs-card-bg:rgba(255,255,255,.07); --field-bg:rgba(255,255,255,.06);
+}
+
+/* ===== Base ===== */
+body { font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; background:var(--page-bg); background-attachment:fixed; min-height:100vh; }
+h1,h2,h3,h4,h5,h6 { font-weight:600; letter-spacing:-.01em; }
+a { color:var(--brand); } a:hover { color:var(--brand-hover); }
+.brand-link { color:var(--icon); font-weight:500; }
+.form-control, .form-select, .input-group-text { background-color:var(--field-bg); border-color:var(--bs-border-color); color:var(--bs-body-color); }
+.form-control:focus, .form-select:focus { background-color:var(--field-bg); color:var(--bs-body-color); border-color:var(--brand); box-shadow:0 0 0 .2rem color-mix(in srgb, var(--brand) 25%, transparent); }
+.form-control::placeholder { color:var(--bs-secondary-color); opacity:.8; }
+.form-control:disabled { opacity:.7; }
+
+/* ===== Glass: every card, so login, sign up, add laptop, dashboard, cart and account all get it ===== */
+.card { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:.9rem; box-shadow:var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.25);
+  -webkit-backdrop-filter:blur(16px) saturate(130%); backdrop-filter:blur(16px) saturate(130%); }
+.card-header { border-bottom-color:var(--glass-border); }
+.table { --bs-table-bg:transparent; --bs-table-border-color:var(--bs-border-color); }
+
+/* ===== Header: a floating rounded glass bar ===== */
+.navbar { background:transparent; border:0 !important; padding:.75rem 0 0; }
+/* The header is wider than the page content by --header-extra (change 100px to any size; on small screens it stays inside the window) */
+.nav-glass { --header-extra:100px; flex:none; width:min(calc(100% + var(--header-extra)), calc(100vw - 1.5rem)); position:relative; left:50%; transform:translateX(-50%); background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:14px; box-shadow:var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.3); padding:.65rem 1rem; gap:.75rem;
+  -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); }
+.navbar .navbar-brand, .brand { color:var(--brand); font-weight:700; text-decoration:none; margin-right:0; }
+.navbar .navbar-brand:hover { color:var(--brand-hover); }
+.navbar .btn-outline-secondary { color:var(--bs-body-color); background:var(--glass-bg); border-color:var(--glass-border); border-radius:.6rem; }
+.navbar .btn-outline-secondary:hover { background:color-mix(in srgb, var(--brand) 16%, transparent); border-color:var(--brand); color:var(--bs-body-color); }
+@media (min-width:768px) { .nav-search { max-width:560px; } }
+.nav-search .form-control { background-color:var(--field-bg); border:1px solid var(--glass-border); border-right:0; border-radius:.6rem 0 0 .6rem; }
+.nav-search .btn { border-radius:0 .6rem .6rem 0; padding-inline:1rem; }
+
+/* ===== Buttons ===== */
+/* Buttons use plain solid colours and Bootstrap's own colour variables, so there is no white flash on hover or click */
+.btn-brand { --bs-btn-color:var(--cta-text); --bs-btn-bg:var(--cta-2); --bs-btn-border-color:transparent;
+  --bs-btn-hover-color:var(--cta-text); --bs-btn-hover-bg:var(--cta-hover); --bs-btn-hover-border-color:transparent;
+  --bs-btn-active-color:var(--cta-text); --bs-btn-active-bg:var(--cta-hover); --bs-btn-active-border-color:transparent;
+  --bs-btn-disabled-color:var(--bs-secondary-color); --bs-btn-disabled-bg:var(--bs-secondary-bg); --bs-btn-disabled-border-color:transparent;
+  --bs-btn-focus-shadow-rgb:15,118,110; font-weight:600; transition:color .15s ease, background-color .2s ease, transform .15s ease, box-shadow .2s ease; }
+.btn-brand:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(15,118,110,.3); }
+.btn-brand:active { transform:scale(.97); }
+.btn-outline-brand { --bs-btn-color:var(--brand); --bs-btn-border-color:var(--brand); --bs-btn-hover-color:var(--on-brand); --bs-btn-hover-bg:var(--brand); --bs-btn-hover-border-color:var(--brand);
+  --bs-btn-active-color:var(--on-brand); --bs-btn-active-bg:var(--brand); --bs-btn-active-border-color:var(--brand); --bs-btn-focus-shadow-rgb:15,118,110;
+  transition:color .15s ease, background-color .2s ease, transform .15s ease; }
+.btn-outline-brand:hover { transform:translateY(-1px); }
+.btn-outline-brand:active { transform:scale(.97); }
+.btn-outline-secondary { --bs-btn-color:var(--bs-body-color); --bs-btn-border-color:var(--bs-border-color); --bs-btn-hover-bg:color-mix(in srgb, var(--brand) 14%, transparent); --bs-btn-hover-color:var(--bs-body-color); --bs-btn-hover-border-color:var(--brand); --bs-btn-disabled-color:var(--bs-secondary-color); }
+
+/* ===== Home: carousel, deal cards, highlights ===== */
+/* Note: Bootstrap itself uses the class "slide" on the carousel, so our own slide style is called "hero-slide" */
+#homeCarousel .carousel-inner { border-radius:1rem; border:1px solid rgba(255,255,255,.35); box-shadow:var(--glass-shadow); }
+.hero-slide { height:250px; border-radius:1rem; color:#fff; padding:1.5rem 2rem 2.6rem; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; overflow:hidden; }
+.hero-slide h2 { font-weight:700; font-size:clamp(1.25rem, 2.4vw, 1.8rem); color:#fff; }
+.hero-slide .big-icon { font-size:5rem; opacity:.9; flex:none; }
+.slide-tag { background:rgba(255,255,255,.25); padding:.15rem .6rem; border-radius:2rem; font-size:.75rem; font-weight:600; }
+.slide-a { background:linear-gradient(120deg,rgba(37,99,235,.92),rgba(99,102,241,.85)); }
+.slide-b { background:linear-gradient(120deg,rgba(255,63,108,.92),rgba(147,51,234,.85)); }
+.slide-c { background:linear-gradient(120deg,rgba(15,118,110,.92),rgba(30,64,175,.85)); }
+#homeCarousel .carousel-indicators { position:absolute; left:1.4rem; right:auto; bottom:.8rem; margin:0; justify-content:flex-start; }
+#homeCarousel .carousel-indicators [data-bs-target] { box-sizing:border-box; width:8px; height:8px; padding:0; border:0; border-radius:50%; margin:0 5px 0 0; opacity:1; background-color:rgba(255,255,255,.5); }
+#homeCarousel .carousel-indicators .active { width:20px; border-radius:4px; background-color:#fff; }
+.deal-card { transition:transform .2s ease, box-shadow .2s ease; }
+.deal-card:hover { transform:translateY(-4px); box-shadow:0 10px 24px rgba(0,0,0,.18); }
+.deal-img { width:56px; height:56px; border-radius:.7rem; object-fit:cover; background:var(--bs-secondary-bg); flex:none; }
+.deal-tag { background:var(--tag-bg); color:var(--tag-text); font-size:.7rem; font-weight:600; padding:.15rem .5rem; border-radius:.3rem; }
+.highlight { height:100%; padding:.6rem .8rem; border-radius:.75rem; background:var(--glass-bg); border:1px solid var(--glass-border); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+.highlight i, .trust-icon { color:var(--icon); }
+.highlight i { font-size:1.4rem; }
+.trust-icon { display:block; font-size:1.3rem; }
+
+/* ===== Product cards, reviews and animations ===== */
+.pcard { padding:.5rem; transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; overflow:hidden; cursor:pointer; }
+.pcard:hover { transform:translateY(-6px); box-shadow:0 14px 30px rgba(0,0,0,.2); border-color:var(--brand); }
+.pcard .card-img-top { height:180px; object-fit:cover; border-radius:.7rem; background:color-mix(in srgb, var(--icon) 14%, transparent); color:var(--icon); transition:transform .4s ease; }
+.pcard .card-body { padding:.75rem .25rem .25rem; }
+.pcard:hover .card-img-top { transform:scale(1.07); }
+.clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.btn-pop, .icon-btn.on i { animation:pop .4s ease; }
+@keyframes pop { 0% { transform:scale(1); } 50% { transform:scale(1.15); } 100% { transform:scale(1); } }
+.fade-in { animation:fadeIn .45s ease both; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.star-on { color:#f59e0b; } .star-off { color:var(--bs-border-color); }
+.star-btn { background:none; border:0; font-size:1.6rem; padding:0 .15rem; color:#f59e0b; transition:transform .15s ease; }
+.star-btn:hover { transform:scale(1.25); } .star-btn:active { transform:scale(.9); }
+.icon-btn { width:46px; height:46px; border-radius:50%; border:1px solid var(--bs-border-color); background:var(--glass-bg); color:var(--bs-body-color); transition:transform .15s ease, border-color .2s ease, color .2s ease; }
+.icon-btn:hover { transform:translateY(-2px); border-color:var(--brand); color:var(--brand); } .icon-btn:active { transform:scale(.88); }
+.icon-btn.on { color:#e11d48; border-color:#e11d48; }
+.img-zoom { overflow:hidden; } .img-zoom img { transition:transform .5s ease; } .img-zoom:hover img { transform:scale(1.06); }
+.bar-brand { background:linear-gradient(90deg,var(--cta-2),var(--cta-1)); }
+.avatar { width:32px; height:32px; border-radius:50%; background:var(--brand); color:var(--on-brand); display:inline-flex; align-items:center; justify-content:center; font-weight:600; }
+.toast-msg { position:fixed; bottom:1.5rem; left:0; right:0; margin:auto; width:fit-content; background:#1e40af; color:#fff; padding:.6rem 1.2rem; border-radius:2rem; box-shadow:0 8px 20px rgba(0,0,0,.3); z-index:2000; }
+
+/* ===== Account page, cart and order tracking ===== */
+.account-tabs .nav-link { color:var(--bs-body-color); border-radius:.6rem; transition:background .2s ease; }
+.account-tabs .nav-link:hover { background:color-mix(in srgb, var(--brand) 12%, transparent); }
+.account-tabs .nav-link.active { background:linear-gradient(180deg,var(--cta-1),var(--cta-2)); color:var(--cta-text); font-weight:600; }
+.order-img { width:56px; height:44px; border-radius:.5rem; object-fit:cover; background:var(--bs-secondary-bg); flex:none; }
+.track { display:flex; }
+.track-step { flex:1; text-align:center; position:relative; color:var(--bs-secondary-color); }
+.track-step span { display:block; width:12px; height:12px; border-radius:50%; background:var(--bs-border-color); margin:0 auto 4px; position:relative; z-index:1; }
+.track-step:not(:last-child)::after { content:""; position:absolute; top:5px; left:50%; width:100%; height:2px; background:var(--bs-border-color); }
+.track-step.done { color:var(--bs-body-color); }
+.track-step.done span, .track-step.done:not(:last-child)::after { background:var(--cta-2); }
+
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
+/* ===== Sign-in pages: no header, the card sits in the middle ===== */
+.bare-page { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-block:1.5rem; }
+.bare-page > * { width:100%; max-width:440px; }
+.bare-page > a { text-align:center; text-decoration:none; }
+.btn-link { --bs-btn-color:var(--brand); --bs-btn-hover-color:var(--brand-hover); }
+
+/* The sign-in card keeps its own height (Bootstrap's card-body would stretch it), plus the welcome message */
+.bare-page > .card { flex:none; }
+.welcome { border-top:1px solid var(--glass-border); }
+.welcome-icon { display:block; font-size:2rem; color:var(--icon); margin-bottom:.25rem; }
+.perk { font-size:.75rem; padding:.25rem .6rem; border-radius:2rem; background:color-mix(in srgb, var(--icon) 12%, transparent); color:var(--bs-body-color); }
+.perk i { color:var(--icon); }
+
+/* ===== Mobile ===== */
+.cart-badge { position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:#e11d48; color:#fff; font-size:.68rem; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1; }
+.bottom-nav, .buy-bar { position:fixed; left:.5rem; right:.5rem; bottom:calc(.5rem + env(safe-area-inset-bottom, 0px)); z-index:1030; border-radius:1rem; background:var(--glass-bg); border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow); -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%); }
+.bottom-nav { display:flex; padding:.35rem .25rem; }
+.bn-item { flex:1; position:relative; text-align:center; font-size:.7rem; color:var(--bs-secondary-color); text-decoration:none; padding:.2rem 0; border-radius:.7rem; }
+.bn-item i { display:block; font-size:1.3rem; line-height:1.2; }
+.bn-item.on { color:var(--brand); font-weight:600; }
+.bn-item .cart-badge { top:0; right:calc(50% - 24px); }
+.buy-bar { display:flex; align-items:center; gap:.5rem; padding:.55rem .65rem; }
+@media (max-width:767.98px) {
+  main.container { padding-bottom:6.5rem !important; }
+  .navbar { padding-top:.5rem; }
+  .nav-glass { padding:.5rem .65rem; gap:.4rem; border-radius:12px; }
+  .navbar .navbar-brand, .brand { font-size:1.05rem; }
+  .toast-msg { bottom:5.5rem; }
+}
+@media (max-width:991.98px) {
+  .deal-col { flex-direction:row !important; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding-bottom:.25rem; }
+  .deal-col > .deal-card { flex:0 0 82% !important; scroll-snap-align:start; }
+  .highlight-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .highlight-row > * { flex:0 0 auto; width:auto; }
+  .highlight { padding:.4rem .75rem; border-radius:2rem; height:auto; }
+  .highlight i { font-size:1.1rem; }
+}
+@media (max-width:575.98px) {
+  .hero-slide { height:210px; padding:1rem 1rem 2.4rem; }
+  .hero-slide p { display:none; }
+  .pcard .card-img-top { height:120px; }
+  .pcard .clamp-2 { display:none; }
+  .pcard strong.fs-5 { font-size:1rem !important; }
+  .account-tabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .account-tabs .nav-link { white-space:nowrap; }
+  h3, .h3 { font-size:1.25rem; }
+}
+
+/* Product card: on phones the Add button is just a small cart icon */
+@media (max-width:767.98px) { .pcard .btn-brand { flex:none; width:2.25rem; height:2.25rem; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:1.05rem; } }

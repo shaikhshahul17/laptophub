@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'; import { Link, useSearchParams } from 'react-router-dom';
-import { api } from '../api'; import Hero from './Hero'; import ProductCard from './ProductCard';
+import { api } from '../api'; import { track } from '../track'; import Hero from './Hero'; import ProductCard from './ProductCard';
 export default function Store({ add }) {
   const q = useSearchParams()[0].get('q') || ''; // the header search box puts the word in the address (/?q=dell)
   const [items, setItems] = useState([]); const [all, setAll] = useState([]); const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (q) track('search', { term: q });
     api(`/products?q=${encodeURIComponent(q)}`).then((d) => { setItems(d); if (!q) setAll(d); }).catch(() => {}).finally(() => setLoading(false));
   }, [q]);
   return (<>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'; import { createPortal } from 'react-dom'; import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, money, fmtDate } from '../api'; import ProductCard, { Stars } from './ProductCard';
+import { api, money, fmtDate } from '../api'; import ProductCard, { Stars } from './ProductCard'; import { track } from '../track';
 
 const EMI_RATE = 14; // yearly interest % for the EMI estimate; change it to match your bank or finance partner
 const TENURES = [3, 6, 9, 12, 18, 24];
@@ -16,6 +16,7 @@ export default function ProductPage({ add, user, cart = [] }) {
   useEffect(() => {
     setP(null); window.scrollTo(0, 0);
     loadProduct(); loadReviews(); api(`/products/${id}/similar`).then(setSimilar).catch(() => {});
+    track('view', { productId: Number(id) });
   }, [id]);
 
   async function like() {

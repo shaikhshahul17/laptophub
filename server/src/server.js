@@ -17,6 +17,7 @@ app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 50 }), require('
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/account', require('./routes/account'));
+app.use('/api/activity', require('./routes/activity'));
 app.use('/api/admin', require('./routes/admin'));
 
 // Online: this same server also serves the built website, so there is one address and no CORS setup

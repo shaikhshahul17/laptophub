@@ -176,3 +176,19 @@ a { color:var(--brand); } a:hover { color:var(--brand-hover); }
 
 /* Product card: on phones the Add button is just a small cart icon */
 @media (max-width:767.98px) { .pcard .btn-brand { flex:none; width:2.25rem; height:2.25rem; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:1.05rem; } }
+
+/* ===== Owner dashboard ===== */
+.stat-link { cursor:pointer; transition:transform .15s ease, border-color .2s ease; }
+.stat-link:hover, .stat-link:focus-visible { transform:translateY(-3px); border-color:var(--brand); outline:none; }
+.row-link { cursor:pointer; }
+.row-link:hover > td { background:color-mix(in srgb, var(--brand) 8%, transparent); }
+.bars { display:flex; align-items:stretch; gap:.4rem; height:190px; }
+.bar-col { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; font-size:.7rem; }
+.bar-track { flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; }
+.bar { width:100%; max-width:48px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,var(--cta-1),#2563eb); transition:height .4s ease; }
+.bar-label { margin-top:.25rem; color:var(--bs-secondary-color); white-space:nowrap; }
+.bar-val { font-weight:600; }
+.feed-row { display:flex; gap:.6rem; align-items:flex-start; padding:.5rem 0; border-top:1px solid var(--glass-border); }
+.feed-row:first-child { border-top:0; }
+.feed-icon { color:var(--icon); font-size:1.1rem; }
+@media (max-width:575.98px) { .bars { gap:.2rem; } .bar-val { font-size:.6rem; } }

@@ -1,5 +1,5 @@
 const router = require('express').Router(); const pool = require('../db');
-const { wrap, auth, bad } = require('../middleware');
+const { wrap, auth, bad } = require('../middleware'); const { log } = require('./activity');
 
 router.post('/', auth, wrap(async (req, res) => {
   const { items, coupon, addressId } = req.body;
@@ -36,7 +36,9 @@ router.post('/', auth, wrap(async (req, res) => {
       await db.query('INSERT INTO order_items(order_id,product_id,qty,price) VALUES($1,$2,$3,$4)', [o.id, p.id, qty, p.price]);
       await db.query('UPDATE products SET stock=stock-$1 WHERE id=$2', [qty, p.id]);
     }
-    await db.query('COMMIT'); res.json(o);
+    await db.query('COMMIT');
+    log(req.user.id, 'order', `placed order #${o.id} for ₹${Number(o.total).toLocaleString('en-IN')}`);
+    res.json(o);
   } catch (e) {
     await db.query('ROLLBACK');
     if (e.bad) return res.status(400).json({ error: e.message });

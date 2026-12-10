@@ -1,6 +1,6 @@
 const router = require('express').Router(), bcrypt = require('bcryptjs'), jwt = require('jsonwebtoken');
 const pool = require('../db'); const { wrap } = require('../middleware');
-const crypto = require('crypto'); const { sendMail } = require('../mailer');
+const crypto = require('crypto'); const { sendMail } = require('../mailer'); const { log } = require('./activity');
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex'); // only the hash of a reset token is stored
 const sign = (u) => jwt.sign({ id: u.id, role: u.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
 const pub = (u) => ({ id: u.id, name: u.name, role: u.role });
@@ -14,6 +14,7 @@ router.post('/register', wrap(async (req, res) => {
   try {
     const { rows: [u] } = await pool.query(
       'INSERT INTO users(name,email,password_hash,role) VALUES($1,lower($2),$3,$4) RETURNING *', [name, email, hash, safeRole]);
+    log(u.id, 'register', `created a ${safeRole === 'vendor' ? 'dealer' : 'customer'} account`);
     res.json({ token: sign(u), user: pub(u) });
   } catch (e) { if (e.code === '23505') return res.status(400).json({ error: 'Email already registered' }); throw e; }
 }));
@@ -22,8 +23,11 @@ router.post('/login', wrap(async (req, res) => {
   const { rows: [u] } = await pool.query('SELECT * FROM users WHERE email=lower($1)', [req.body.email || '']);
   if (!u || !(await bcrypt.compare(req.body.password || '', u.password_hash)))
     return res.status(401).json({ error: 'Wrong email or password' });
+  pool.query('UPDATE users SET last_login_at=now() WHERE id=$1', [u.id]).catch(() => {}); // never blocks the login
+  log(u.id, 'login', 'logged in');
   res.json({ token: sign(u), user: pub(u) });
 }));
+
 // Forgot password: always gives the same answer, so nobody can find out which emails have accounts
 router.post('/forgot', wrap(async (req, res) => {
   const { rows: [u] } = await pool.query('SELECT id,name,email FROM users WHERE email=lower($1)', [String(req.body.email || '')]);

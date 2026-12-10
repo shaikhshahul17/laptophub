@@ -1,7 +1,7 @@
 const router = require('express').Router(); const pool = require('../db');
 const { wrap, auth, role } = require('../middleware');
 const multer = require('multer'), path = require('path'), crypto = require('crypto'), fs = require('fs');
-const jwt = require('jsonwebtoken');
+const jwt = require('jsonwebtoken'); const { log } = require('./activity');
 // With CLOUDINARY_URL set, photos go to Cloudinary (needed online, where the server's disk is wiped on every restart); without it they are saved in server/uploads
 const cloudinary = process.env.CLOUDINARY_URL ? require('cloudinary').v2 : null;
 const IMG_OK = /^(\/api\/uploads\/[\w-]+\.(jpg|png|webp)|https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/[\w\-./]+)$/;
@@ -55,6 +55,7 @@ router.post('/', auth, role('vendor', 'admin'), wrap(async (req, res) => {
   const { rows: [p] } = await pool.query(
     `INSERT INTO products(vendor_id,name,brand,price,stock,specs,image_url,approved) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
     [req.user.id, name, brand, price, stock, specs, image_url, req.user.role === 'admin']);
+  log(req.user.id, 'listing', `added laptop ${p.name}${p.approved ? '' : ' (waiting for approval)'}`, p.id);
   res.json(p);
 }));
 
@@ -70,9 +71,10 @@ router.put('/:id', auth, role('vendor', 'admin'), wrap(async (req, res) => {
   const { price, stock, active } = req.body;
   if (!Number.isInteger(+price) || +price < 1 || +price > 99999999 || !Number.isInteger(+stock) || +stock < 0 || +stock > 99999)
     return res.status(400).json({ error: 'Enter a valid price and stock' });
-  const r = await pool.query('UPDATE products SET price=$1, stock=$2, active=$3 WHERE id=$4 AND vendor_id=$5',
+  const r = await pool.query('UPDATE products SET price=$1, stock=$2, active=$3 WHERE id=$4 AND vendor_id=$5 RETURNING name',
     [price, stock, active !== false, req.params.id, req.user.id]);
   if (!r.rowCount) return res.status(404).json({ error: 'Laptop not found' });
+  log(req.user.id, 'listing', `updated ${r.rows[0].name} (price ${price}, stock ${stock}, ${active === false ? 'hidden' : 'visible'})`, Number(req.params.id));
   res.json({ ok: true });
 }));
 // One laptop's page data (with rating, likes, and whether this visitor liked it)
@@ -111,11 +113,12 @@ router.post('/:id([0-9]+)/reviews', auth, wrap(async (req, res) => {
   const rating = Number(req.body.rating), comment = String(req.body.comment || '').trim();
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ error: 'Choose a star rating from 1 to 5' });
   if (comment.length < 5 || comment.length > 500) return res.status(400).json({ error: 'Write 5 to 500 characters in your review' });
-  const { rows: [p] } = await pool.query('SELECT vendor_id FROM products WHERE id=$1 AND approved AND active', [req.params.id]);
+  const { rows: [p] } = await pool.query('SELECT vendor_id, name FROM products WHERE id=$1 AND approved AND active', [req.params.id]);
   if (!p) return res.status(404).json({ error: 'Laptop not found' });
   if (p.vendor_id === req.user.id) return res.status(400).json({ error: 'You cannot review your own laptop' });
   await pool.query(`INSERT INTO reviews(product_id,user_id,rating,comment) VALUES($1,$2,$3,$4)
     ON CONFLICT (product_id,user_id) DO UPDATE SET rating=$3, comment=$4, created_at=now()`, [req.params.id, req.user.id, rating, comment]);
+  log(req.user.id, 'review', `left a ${rating}-star review on ${p.name}`, Number(req.params.id));
   res.json({ ok: true });
 }));
 
@@ -124,13 +127,14 @@ router.post('/:id([0-9]+)/like', auth, wrap(async (req, res) => {
   const del = await pool.query('DELETE FROM likes WHERE user_id=$1 AND product_id=$2', [req.user.id, req.params.id]);
   if (!del.rowCount) await pool.query('INSERT INTO likes(user_id,product_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [req.user.id, req.params.id]);
   const { rows: [c] } = await pool.query('SELECT COUNT(*)::int AS n FROM likes WHERE product_id=$1', [req.params.id]);
+  if (!del.rowCount) { const { rows: [lp] } = await pool.query('SELECT name FROM products WHERE id=$1', [req.params.id]); if (lp) log(req.user.id, 'like', `liked ${lp.name}`, Number(req.params.id)); }
   res.json({ liked: !del.rowCount, likes: c.n });
 }));
 
 // Delete a laptop. If it already has orders it is hidden instead, so order history and sales numbers stay correct.
 router.delete('/:id', auth, role('vendor', 'admin'), wrap(async (req, res) => {
   if (!/^\d+$/.test(req.params.id)) return res.status(404).json({ error: 'Laptop not found' });
-  const { rows: [p] } = await pool.query('SELECT id, image_url FROM products WHERE id=$1 AND vendor_id=$2', [req.params.id, req.user.id]);
+  const { rows: [p] } = await pool.query('SELECT id, name, image_url FROM products WHERE id=$1 AND vendor_id=$2', [req.params.id, req.user.id]);
   if (!p) return res.status(404).json({ error: 'Laptop not found' });
   const { rows: [sold] } = await pool.query('SELECT 1 FROM order_items WHERE product_id=$1 LIMIT 1', [p.id]);
   if (sold) {
@@ -138,6 +142,7 @@ router.delete('/:id', auth, role('vendor', 'admin'), wrap(async (req, res) => {
     return res.status(409).json({ error: 'This laptop already has orders, so it cannot be deleted. It is now hidden from the store instead.' });
   }
   await pool.query('DELETE FROM products WHERE id=$1', [p.id]);
+  log(req.user.id, 'listing', `deleted laptop ${p.name}`);
   if (p.image_url) fs.unlink(path.join(__dirname, '../../uploads', path.basename(p.image_url)), () => {}); // remove the photo file too
   res.json({ ok: true });
 }));

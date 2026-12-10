@@ -1,5 +1,5 @@
 const router = require('express').Router(); const pool = require('../db');
-const { wrap, auth, bad } = require('../middleware');
+const { wrap, auth, bad } = require('../middleware'); const { log } = require('./activity');
 router.use(auth); // everything here is for the logged-in person only
 const q = async (sql, p) => (await pool.query(sql, p)).rows;
 const idOf = (req) => (/^\d+$/.test(req.params.id) ? Number(req.params.id) : 0);
@@ -81,7 +81,7 @@ router.put('/orders/:id/cancel', wrap(async (req, res) => {
     const { rows: [o] } = await db.query("UPDATE orders SET status='cancelled' WHERE id=$1 AND user_id=$2 AND status='pending' RETURNING id", [idOf(req), req.user.id]);
     if (!o) throw bad('Only orders that are still pending can be cancelled');
     await db.query('UPDATE products p SET stock = p.stock + oi.qty FROM order_items oi WHERE oi.order_id=$1 AND oi.product_id=p.id', [o.id]);
-    await db.query('COMMIT'); res.json({ ok: true });
+    await db.query('COMMIT'); log(req.user.id, 'cancel', `cancelled order #${o.id}`); res.json({ ok: true });
   } catch (e) {
     await db.query('ROLLBACK');
     if (e.bad) return res.status(400).json({ error: e.message });

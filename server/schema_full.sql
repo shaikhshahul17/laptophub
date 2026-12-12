@@ -3,7 +3,7 @@
 CREATE TABLE users (
   id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, phone TEXT,
   role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','vendor','admin')),
-  created_at TIMESTAMPTZ DEFAULT now());
+  created_at TIMESTAMPTZ DEFAULT now(), last_login_at TIMESTAMPTZ);
 CREATE TABLE products (
   id SERIAL PRIMARY KEY, vendor_id INT NOT NULL REFERENCES users(id), name TEXT NOT NULL, brand TEXT,
   price NUMERIC(12,2) NOT NULL CHECK (price > 0), stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
@@ -37,7 +37,14 @@ CREATE TABLE addresses (
   label TEXT, full_name TEXT NOT NULL, phone TEXT NOT NULL, line1 TEXT NOT NULL, line2 TEXT,
   city TEXT NOT NULL, state TEXT NOT NULL, pincode TEXT NOT NULL, is_default BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ DEFAULT now());
+CREATE TABLE activity (
+  id SERIAL PRIMARY KEY, user_id INT REFERENCES users(id) ON DELETE SET NULL,
+  type TEXT NOT NULL, text TEXT NOT NULL, product_id INT REFERENCES products(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ DEFAULT now());
 -- Indexes for the queries the site runs most
+CREATE INDEX idx_activity_created ON activity (id DESC);
+CREATE INDEX idx_activity_user ON activity (user_id, id DESC);
+CREATE INDEX idx_activity_type ON activity (type, id DESC);
 CREATE INDEX idx_products_live ON products (approved, active, created_at DESC);
 CREATE INDEX idx_orders_user ON orders (user_id, id DESC);
 CREATE INDEX idx_order_items_order ON order_items (order_id);
